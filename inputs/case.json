@@ -1,0 +1,195 @@
+{
+  "areas": {
+    "mid": {
+      "capacity": 1,
+      "width": 6
+    },
+    "eastWait": {
+      "capacity": 2,
+      "width": 8
+    }
+  },
+  "doors": {
+    "front": {
+      "width": 7
+    },
+    "back": {
+      "width": 5
+    },
+    "side": {
+      "width": 7
+    }
+  },
+  "routes": {
+    "frontBack": {
+      "areas": [
+        "mid"
+      ],
+      "doors": [
+        "front",
+        "back"
+      ]
+    },
+    "backFront": {
+      "areas": [
+        "mid"
+      ],
+      "doors": [
+        "back",
+        "front"
+      ]
+    },
+    "sideOnly": {
+      "areas": [
+        "eastWait"
+      ],
+      "doors": [
+        "side"
+      ]
+    },
+    "frontReturn": {
+      "areas": [
+        "mid"
+      ],
+      "doors": [
+        "front",
+        "front"
+      ]
+    }
+  },
+  "visitors": {
+    "P": {
+      "need": 6
+    },
+    "Q": {
+      "need": 5
+    },
+    "U": {
+      "need": 4
+    }
+  },
+  "mats": {
+    "p1": [
+      "front",
+      "mid"
+    ],
+    "p2": [
+      "mid",
+      "back"
+    ],
+    "p3": [
+      "eastWait"
+    ]
+  },
+  "overlap": [
+    [
+      "p1",
+      "p2",
+      "mid"
+    ]
+  ],
+  "events": [
+    [
+      "doorObserved",
+      "front",
+      "open",
+      1
+    ],
+    [
+      "ask",
+      "P",
+      "frontBack",
+      2
+    ],
+    [
+      "ask",
+      "P",
+      "frontReturn",
+      2
+    ],
+    [
+      "mat",
+      "P",
+      "p1",
+      "on",
+      3,
+      2
+    ],
+    [
+      "acceptEntry",
+      "P",
+      "front",
+      3
+    ],
+    [
+      "mat",
+      "P",
+      "p1",
+      "off",
+      4,
+      2
+    ],
+    [
+      "ask",
+      "Q",
+      "backFront",
+      4
+    ],
+    [
+      "mat",
+      "P",
+      "p2",
+      "on",
+      5,
+      2
+    ],
+    [
+      "manualTake",
+      "P",
+      "front",
+      6
+    ],
+    [
+      "doorObserved",
+      "back",
+      "open",
+      6
+    ],
+    [
+      "exit",
+      "P",
+      "front",
+      6,
+      1
+    ],
+    [
+      "ask",
+      "U",
+      "sideOnly",
+      6
+    ],
+    [
+      "exit",
+      "P",
+      "front",
+      8,
+      2
+    ],
+    [
+      "ask",
+      "Q",
+      "backFront",
+      9
+    ]
+  ],
+  "control": {
+    "afterWiden": {
+      "door": "back",
+      "width": 6
+    },
+    "lost": [
+      "p1",
+      "p2"
+    ]
+  }
+}
