@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>无障碍样间 · 通行与现场交接桌面模拟</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">♿</span>
+      <div>
+        <h1>无障碍样间 · 通行与现场交接</h1>
+        <p class="sub">抽象门态 + 多源占用信号的桌面模拟（无真实门控）</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <span id="clock" class="badge">时钟 t=–</span>
+      <span id="boot" class="badge">boot –</span>
+      <button id="btn-replay" class="btn" type="button">↻ 完整重播脚本</button>
+      <button id="btn-step-play" class="btn primary" type="button">▶ 逐步播放</button>
+      <button id="btn-stop" class="btn" type="button" hidden>⏸ 停止播放</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col-main">
+      <div class="card">
+        <div class="card-h">
+          <h2>现场平面与占用</h2>
+          <span class="hint">门宽 / 转向宽为抽象通行单位；垫信号经重叠融合，同一访客不重复计数</span>
+        </div>
+        <div id="floorplan" class="floorplan" aria-label="样间平面示意图"></div>
+        <div id="legend" class="legend"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>值守简报 / 当前可走方向</h2></div>
+        <ul id="briefing" class="briefing"></ul>
+        <div id="directions" class="directions"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>事件时间线（审计）</h2>
+          <span class="hint" id="cursor-hint"></span>
+        </div>
+        <div id="timeline" class="timeline"></div>
+      </div>
+    </section>
+
+    <aside class="col-side">
+      <div class="card">
+        <div class="card-h"><h2>登记申请</h2></div>
+        <form id="form-ask" class="form">
+          <label>通行者
+            <select name="visitor" id="ask-visitor"></select>
+          </label>
+          <label>路线 / 入口
+            <select name="route" id="ask-route"></select>
+          </label>
+          <button class="btn primary" type="submit">提交通行申请</button>
+          <p class="form-msg" data-msg="ask"></p>
+        </form>
+        <details class="advanced">
+          <summary>登记新访客 / 支援者 / 新布置（下一场开放日接入）</summary>
+          <form id="form-onboard-visitor" class="form inline">
+            <input name="id" placeholder="新访客 id，如 R" required />
+            <input name="need" type="number" min="0" placeholder="通行需求" required />
+            <button class="btn" type="submit">登记访客</button>
+          </form>
+          <form id="form-onboard-staff" class="form inline">
+            <input name="id" placeholder="支援者 id，如 S2" required />
+            <input name="name" placeholder="姓名" required />
+            <input name="role" placeholder="角色（如 扶助员）" />
+            <button class="btn" type="submit">接入支援者</button>
+          </form>
+          <form id="form-layout" class="form inline">
+            <select name="kind" id="layout-kind">
+              <option value="doorWidth">调整门宽（门槛）</option>
+              <option value="addDoor">新增门</option>
+              <option value="addArea">新增区域</option>
+              <option value="addRoute">新增路线</option>
+              <option value="addMat">新增垫</option>
+            </select>
+            <input name="id" placeholder="门/区域/路线/垫 id" required />
+            <input name="param" type="text" placeholder="新门宽，如 6" required />
+            <button class="btn" type="submit">接入布置变更</button>
+          </form>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>感知信号</h2></div>
+        <form id="form-mat" class="form">
+          <div class="row">
+            <label>访客<select name="visitor" id="mat-visitor"></select></label>
+            <label>垫<select name="mat" id="mat-id"></select></label>
+          </div>
+          <div class="row">
+            <label>状态
+              <select name="state"><option value="on">on（有人）</option><option value="off">off（离开）</option></select>
+            </label>
+            <label>boot 来源<input name="boot" type="number" placeholder="2" /></label>
+          </div>
+          <button class="btn" type="submit">录入压力垫信号</button>
+          <p class="form-msg" data-msg="mat"></p>
+        </form>
+        <form id="form-door" class="form">
+          <div class="row">
+            <label>门<select name="door" id="door-id"></select></label>
+            <label>现场门态
+              <select name="state"><option value="open">open（开启回证）</option><option value="closed">closed（关闭）</option><option value="unknown">unknown</option></select>
+            </label>
+          </div>
+          <button class="btn" type="submit">录入门磁 / 现场门态</button>
+          <p class="form-msg" data-msg="door"></p>
+        </form>
+        <form id="form-entry" class="form">
+          <div class="row">
+            <label>进入回证访客<select name="visitor" id="entry-visitor"></select></label>
+            <label>入口门<select name="door" id="entry-door"></select></label>
+          </div>
+          <button class="btn" type="submit">确认真实前门回证 acceptEntry</button>
+          <p class="form-msg" data-msg="entry"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>人工接手与改向</h2></div>
+        <form id="form-take" class="form">
+          <div class="row">
+            <label>访客<select name="visitor" id="take-visitor"></select></label>
+            <label>接手支援者<select name="officer" id="take-officer"><option value="">值守员（现场）</option></select></label>
+          </div>
+          <label>准备改走的方向（门 / 路线）
+            <select name="target" id="take-target"></select>
+          </label>
+          <input name="note" placeholder="现场备注（可选）" />
+          <button class="btn primary" type="submit">确认实际接手并核实新方向</button>
+          <p class="form-msg" data-msg="take"></p>
+          <div id="take-verify" class="verify"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>退出报告</h2></div>
+        <form id="form-exit" class="form">
+          <div class="row">
+            <label>通行者<select name="visitor" id="exit-visitor"></select></label>
+            <label>退出门<select name="door" id="exit-door"></select></label>
+            <label>boot<input name="boot" type="number" placeholder="2（旧班=1）" /></label>
+          </div>
+          <button class="btn" type="submit">录入退出报告</button>
+          <p class="form-msg" data-msg="exit"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>传感器恢复与现场回报</h2></div>
+        <div class="row">
+          <button class="btn" id="btn-lost" type="button">标记 p1/p2 丢失</button>
+          <button class="btn" id="btn-recover" type="button">恢复并评估占用</button>
+        </div>
+        <form id="form-report" class="form">
+          <label>回报对象
+            <select name="target" id="report-target"></select>
+          </label>
+          <label>在场名单（区域回报时）
+            <span id="occupant-checks" class="checks"></span>
+          </label>
+          <input name="text" placeholder="现场回报文字，如：中段无人，已目视确认" />
+          <button class="btn" type="submit">提交现场回报 fieldReport</button>
+          <p class="form-msg" data-msg="report"></p>
+        </form>
+      </div>
+
+      <details class="card json-card">
+        <summary>结构化 JSON 报告</summary>
+        <pre id="json-report"></pre>
+      </details>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

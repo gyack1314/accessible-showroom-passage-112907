@@ -3,10 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./engine": "./src/engine.mjs",
+    "./report": "./src/report.mjs",
+    "./case": "./inputs/case.json"
+  },
+  "bin": {
+    "showroom-sim": "./simulate.mjs"
+  },
   "engines": {
     "node": "22.x"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "check:inputs": "node inspect-inputs.mjs",
+    "simulate": "node simulate.mjs",
+    "simulate:text": "node simulate.mjs --text",
+    "start": "node server.mjs"
   }
 }
